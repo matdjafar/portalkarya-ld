@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Portal Karya Murid | SMA Islam Terpadu Al Ishlah Gorontalo</title>
+  <title>PORTAL KARYA MURID | SMA Islam Terpadu Al Ishlah Gorontalo</title>
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Plus Jakarta Sans -->
@@ -220,7 +220,7 @@
                 type="text" 
                 id="hero-search-input" 
                 oninput="handleSearchSync(this.value)"
-                placeholder="Cari judul karya, nama siswa, atau topik literasi..." 
+                placeholder="Cari judul karya, nama murid, atau topik literasi..." 
                 class="w-full bg-transparent px-3 py-2.5 text-sm sm:text-base text-slate-800 placeholder-slate-400 focus:outline-none"
               />
               <button onclick="scrollToGallery()" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold transition-colors shrink-0">
@@ -397,9 +397,9 @@
       <div class="liquid-glass rounded-3xl p-6 sm:p-10 space-y-6">
         <div class="max-w-3xl space-y-3">
           <span class="px-3 py-1 rounded-full bg-indigo-100 text-indigo-700 text-xs font-bold">Tentang Portal & Panduan</span>
-          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Gerakan Literasi Digital SMA Islam Terpadu Al Ishlah Gorontalo</h2>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Portal Karya Murid SMA Islam Terpadu Al Ishlah Gorontalo</h2>
           <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
-            Portal ini dirancang sebagai wadah publikasi, kurasi, dan apresiasi karya digital murid SMA Islam Terpadu Al Ishlah Gorontalo. Setiap karya yang dikirimkan akan melalui proses kurasi ringan oleh tim guru pembina literasi sebelum ditampilkan secara publik.
+            Portal ini dirancang sebagai wadah publikasi, kurasi, dan apresiasi karya digital murid SMA Islam Terpadu Al Ishlah Gorontalo. Setiap karya yang dikirimkan akan melalui proses kurasi ringan oleh tim guru pembina sebelum ditampilkan secara publik.
           </p>
         </div>
 
@@ -417,6 +417,13 @@
             <h3 class="font-bold text-base text-slate-900">Unggah Melalui Portal</h3>
             <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
               Klik tombol <strong>Unggah Karya</strong> di pojok kanan atas, isi identitas murid, pilih kategori yang sesuai, dan unggah file atau tautan karyamu.
+            </p>
+          </div>
+          <div class="bg-white/80 rounded-2xl p-5 border border-white shadow-sm space-y-2.5">
+            <div class="w-10 h-10 rounded-xl bg-purple-100 text-purple-600 font-extrabold flex items-center justify-center">2</div>
+            <h3 class="font-bold text-base text-slate-900">Unggah Melalui Portal</h3>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              Klik tombol <strong>Unggah Karya</strong> di pojok kanan atas, isi identitas siswa, pilih kategori yang sesuai, dan unggah file atau tautan karyamu.
             </p>
           </div>
           <div class="bg-white/80 rounded-2xl p-5 border border-white shadow-sm space-y-2.5">
@@ -451,7 +458,7 @@
   <!-- Footer -->
   <footer class="border-t border-white/60 bg-white/40 backdrop-blur-md py-6 px-4 text-center text-xs sm:text-sm text-slate-500">
     <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
-      <p class="font-medium text-slate-600">© 2026 Portal Karya murid — SMA Islam Terpadu Al Ishlah Gorontalo.</p>
+      <p class="font-medium text-slate-600">© 2026 PORTAL KARYA MURID — SMA Islam Terpadu Al Ishlah Gorontalo.</p>
       <div class="flex items-center gap-4">
         <button onclick="openSettingsModal('backend')" class="hover:text-sky-600 font-medium transition-colors">Status Koneksi</button>
         <button onclick="openAdminGate()" class="hover:text-purple-600 font-medium transition-colors">Panel Guru</button>
@@ -487,7 +494,7 @@
             <div class="flex flex-wrap items-center gap-3 text-xs sm:text-sm text-slate-600">
               <span class="flex items-center gap-1.5 font-semibold text-slate-800">
                 <i data-lucide="user-circle" class="w-4 h-4 text-sky-500"></i>
-                <span id="detail-author">Nama murid</span>
+                <span id="detail-author">Nama Murid</span>
               </span>
               <span class="px-2.5 py-0.5 rounded-lg bg-slate-100 font-semibold text-slate-700" id="detail-class">Kelas</span>
               <span class="flex items-center gap-1 text-slate-500">
@@ -545,9 +552,9 @@
           <!-- Add Comment Form -->
           <form onsubmit="submitComment(event)" class="bg-white rounded-2xl p-4 border border-slate-200/80 space-y-3 shadow-sm">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <input type="text" id="comment-name" required placeholder="Nama Anda (Siswa / Guru)" class="px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-sky-400" />
+              <input type="text" id="comment-name" required placeholder="Nama Anda (Murid / Guru)" class="px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-sky-400" />
               <select id="comment-role" class="px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-sky-400">
-                <option value="Siswa">Murid / Pengunjung</option>
+                <option value="Murid">Murid / Pengunjung</option>
                 <option value="Guru Pembina">Guru Pembina</option>
               </select>
             </div>
@@ -568,7 +575,7 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL 2: UNGGAH KARYA SISWA ==================== -->
+  <!-- ==================== MODAL 2: UNGGAH KARYA MURID ==================== -->
   <div id="modal-upload" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-slate-900/40 backdrop-blur-sm overflow-y-auto">
     <div class="relative w-full max-w-2xl liquid-glass bg-white/95 rounded-[2rem] shadow-2xl overflow-hidden my-auto max-h-[92vh] flex flex-col">
       <div class="px-6 py-4 border-b border-slate-200/70 flex items-center justify-between bg-white/80 shrink-0">
@@ -577,7 +584,7 @@
             <i data-lucide="upload-cloud" class="w-5 h-5"></i>
           </div>
           <div>
-            <h2 class="font-extrabold text-base sm:text-lg text-slate-900">Unggah Karya Literasi Digital</h2>
+            <h2 class="font-extrabold text-base sm:text-lg text-slate-900">Unggah Karya Murid</h2>
             <p class="text-xs text-slate-500">Karya akan dikurasi guru sebelum tampil di beranda</p>
           </div>
         </div>
@@ -589,7 +596,7 @@
       <form id="upload-form" onsubmit="handleUploadSubmit(event)" class="p-6 overflow-y-auto space-y-4">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1.5">Nama Lengkap Siswa *</label>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">Nama Lengkap Murid *</label>
             <input type="text" id="up-nama" required placeholder="Contoh: Nabila Putri" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-sky-400" />
           </div>
           <div>
@@ -723,7 +730,7 @@
     const ADMIN_CURATION_PIN = '1029384756';
 
     const CATEGORIES = [
-      { name: 'Semua', icon: 'layout-grid', color: 'sky', desc: 'Seluruh karya kreatif siswa' },
+      { name: 'Semua', icon: 'layout-grid', color: 'sky', desc: 'Seluruh karya kreatif murid' },
       { name: 'Poster Digital', icon: 'palette', color: 'rose', desc: 'Desain kampanye visual & edukasi' },
       { name: 'Cerpen & Puisi', icon: 'book-open', color: 'purple', desc: 'Karya sastra, fiksi, dan antologi puisi' },
       { name: 'Video Edukasi', icon: 'video', color: 'amber', desc: 'Konten audiovisual & film pendek' },
@@ -1252,7 +1259,7 @@
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-2">
               <span class="font-bold text-xs sm:text-sm text-slate-800">${escapeHtml(c.nama)}</span>
-              <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-indigo-100 text-indigo-700">${escapeHtml(c.role || 'Siswa')}</span>
+              <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-indigo-100 text-indigo-700">${escapeHtml(c.role || 'Murid')}</span>
             </div>
             <span class="text-[11px] text-slate-400">${escapeHtml(c.waktu || '')}</span>
           </div>
@@ -1621,7 +1628,7 @@
                 .filter(k => String(k.id_karya) === String(item.id))
                 .map(k => ({
                   nama: k.nama || k.nama_pengirim || 'Anonim',
-                  role: k.role || k.peran || 'Siswa',
+                  role: k.role || k.peran || 'Murid',
                   teks: k.teks || k.isi_komentar || '',
                   waktu: k.waktu || ''
                 }))
