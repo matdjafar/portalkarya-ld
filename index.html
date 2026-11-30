@@ -180,7 +180,7 @@
       <button onclick="switchTab('kategori')" data-nav="kategori" class="nav-btn flex-1 py-2 px-3 rounded-xl text-xs font-semibold whitespace-nowrap text-slate-600">
         Kategori
       </button>
-        <button onclick="switchTab('panduan')" data-nav="panduan" class="nav-btn flex-1 py-2 px-3 rounded-xl text-xs font-semibold whitespace-nowrap text-slate-600">
+      <button onclick="switchTab('panduan')" data-nav="panduan" class="nav-btn flex-1 py-2 px-3 rounded-xl text-xs font-semibold whitespace-nowrap text-slate-600">
         Panduan
       </button>
     </div>
@@ -357,6 +357,15 @@
           <!-- Cards rendered via JS -->
         </div>
 
+        <!-- Loading State -->
+        <div id="loading-state" class="hidden liquid-glass rounded-3xl p-10 text-center max-w-md mx-auto my-8 space-y-3">
+          <div class="w-12 h-12 rounded-2xl bg-sky-100 text-sky-600 flex items-center justify-center mx-auto">
+            <i data-lucide="loader-2" class="w-6 h-6 animate-spin"></i>
+          </div>
+          <h3 class="font-bold text-base text-slate-800">Memuat Data dari Google Sheets...</h3>
+          <p class="text-xs sm:text-sm text-slate-500">Sedang menyinkronkan karya siswa dari database sekolah.</p>
+        </div>
+
         <!-- Empty State -->
         <div id="empty-state" class="hidden liquid-glass rounded-3xl p-10 text-center max-w-md mx-auto my-8 space-y-3">
           <div class="w-16 h-16 rounded-3xl bg-sky-100 text-sky-500 flex items-center justify-center mx-auto">
@@ -400,14 +409,14 @@
             <div class="w-10 h-10 rounded-xl bg-sky-100 text-sky-600 font-extrabold flex items-center justify-center">1</div>
             <h3 class="font-bold text-base text-slate-900">Siapkan Karyamu</h3>
             <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
-              Simpan file poster, dokumen cerpen, video, atau aplikasi di Google Drive, YouTube, Canva, atau GitHub Pages. Pastikan akses tautan diatur ke <strong>"Siapa saja yang memiliki link"</strong>.
+              Siapkan file gambar poster/infografis, naskah/PDF cerpen & artikel, atau tautan video YouTube dan web aplikasimu.
             </p>
           </div>
           <div class="bg-white/80 rounded-2xl p-5 border border-white shadow-sm space-y-2.5">
             <div class="w-10 h-10 rounded-xl bg-purple-100 text-purple-600 font-extrabold flex items-center justify-center">2</div>
             <h3 class="font-bold text-base text-slate-900">Unggah Melalui Portal</h3>
             <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
-              Klik tombol <strong>Unggah Karya</strong> di pojok kanan atas, isi identitas siswa, pilih kategori yang sesuai, dan tempelkan tautan karyamu.
+              Klik tombol <strong>Unggah Karya</strong> di pojok kanan atas, isi identitas siswa, pilih kategori yang sesuai, dan unggah file atau tautan karyamu.
             </p>
           </div>
           <div class="bg-white/80 rounded-2xl p-5 border border-white shadow-sm space-y-2.5">
@@ -501,7 +510,7 @@
             </button>
 
             <a id="detail-external-link" href="#" target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm flex items-center gap-2 transition-all">
-              <span>Buka Karya</span>
+              <span id="detail-external-text">Buka Karya</span>
               <i data-lucide="external-link" class="w-4 h-4"></i>
             </a>
           </div>
@@ -600,31 +609,43 @@
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1.5">Kategori Karya *</label>
-            <select id="up-kategori" required class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-sky-400">
-              <option value="Poster Digital">Poster Digital</option>
-              <option value="Cerpen & Puisi">Cerpen & Puisi</option>
-              <option value="Video Edukasi">Video Edukasi</option>
-              <option value="Infografis">Infografis</option>
-              <option value="Aplikasi/Game Edukasi">Aplikasi/Game Edukasi</option>
-              <option value="Artikel/Esai">Artikel/Esai</option>
+            <select id="up-kategori" onchange="handleCategoryUploadChange()" required class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-sky-400">
+              <option value="Poster Digital">Poster Digital (Upload Gambar)</option>
+              <option value="Infografis">Infografis (Upload Gambar / PDF)</option>
+              <option value="Cerpen & Puisi">Cerpen & Puisi (Teks / Upload PDF)</option>
+              <option value="Artikel/Esai">Artikel/Esai (Upload PDF / Teks)</option>
+              <option value="Video Edukasi">Video Edukasi (Link YouTube/Drive)</option>
+              <option value="Aplikasi/Game Edukasi">Aplikasi/Game Edukasi (Link Web/App)</option>
             </select>
           </div>
         </div>
 
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1.5">Deskripsi Singkat / Isi Karya *</label>
-          <textarea id="up-deskripsi" required rows="3" placeholder="Ceritakan konsep, pesan moral, atau tulis teks cerpen/puisi singkatmu di sini..." class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-sky-400"></textarea>
+          <label id="up-deskripsi-label" class="block text-xs font-bold text-slate-700 mb-1.5">Deskripsi Singkat / Isi Karya *</label>
+          <textarea id="up-deskripsi" required rows="4" placeholder="Ceritakan konsep, pesan moral, atau tulis teks cerpen/puisi lengkapmu di sini..." class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-sky-400"></textarea>
         </div>
 
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1.5">Link Karya (Google Drive / YouTube / Canva / Web) *</label>
-          <input type="url" id="up-link" required placeholder="https://drive.google.com/..." class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-sky-400" />
-          <p class="text-[11px] text-slate-500 mt-1">Pastikan link dapat diakses publik (Anyone with the link can view).</p>
+        <!-- Area Upload File Langsung (Gambar / PDF) untuk Poster, Infografis, Cerpen/Puisi, Artikel/Esai -->
+        <div id="up-file-section" class="space-y-2">
+          <label id="up-file-label" class="block text-xs font-bold text-slate-700">Upload File Karya (Gambar JPG/PNG atau PDF) *</label>
+          <div class="relative border-2 border-dashed border-sky-200 hover:border-sky-400 rounded-2xl p-4 bg-sky-50/40 transition-colors text-center">
+            <input type="file" id="up-file" accept="image/*,.pdf" onchange="handleFileSelect(event)" class="w-full text-xs sm:text-sm text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-sky-500 file:text-white hover:file:bg-sky-600 cursor-pointer" />
+            <p id="up-file-hint" class="text-[11px] text-slate-500 mt-2">Maksimal ukuran file 5 MB. File akan otomatis tersimpan di Google Drive sekolah.</p>
+          </div>
         </div>
 
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1.5">Link Gambar Thumbnail (Opsional)</label>
-          <input type="url" id="up-thumbnail" placeholder="https://... (Kosongkan untuk sampul gradien otomatis)" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-sky-400" />
+        <!-- Area Link Eksternal (Hanya wajib untuk Video Edukasi & Aplikasi/Game Edukasi) -->
+        <div id="up-link-section" class="hidden space-y-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">Link Karya (YouTube / Google Drive / Web App) *</label>
+            <input type="url" id="up-link" placeholder="https://..." class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-sky-400" />
+            <p class="text-[11px] text-slate-500 mt-1">Pastikan link dapat diakses publik (Anyone with the link can view).</p>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">Link Gambar Thumbnail (Opsional)</label>
+            <input type="url" id="up-thumbnail" placeholder="https://... (Kosongkan untuk sampul otomatis)" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-sky-400" />
+          </div>
         </div>
 
         <div class="pt-3 border-t border-slate-200/70 flex items-center justify-end gap-2.5">
@@ -678,19 +699,16 @@
       <!-- Tab 2: Google Apps Script Backend Configuration -->
       <div id="settings-body-backend" class="hidden p-6 overflow-y-auto space-y-4 text-left">
         <div class="bg-sky-50/80 border border-sky-200/80 rounded-2xl p-4 space-y-3">
-          <label class="block text-xs font-extrabold uppercase tracking-wider text-sky-900">
-            URL Web App Google Apps Script (Endpoint API)
-          </label>
-          <div class="flex flex-col sm:flex-row gap-2">
-            <input type="url" id="gas-url-input" placeholder="https://script.google.com/macros/s/.../exec" class="flex-1 px-3.5 py-2.5 rounded-xl bg-white border border-sky-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-sky-400" />
-            <button onclick="saveGasUrl()" class="px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs sm:text-sm font-bold shrink-0">
-              Simpan
-            </button>
+          <div class="flex items-center justify-between">
+            <label class="block text-xs font-extrabold uppercase tracking-wider text-sky-900">
+              URL Web App Google Apps Script
+            </label>
+            <span id="gas-status-text" class="text-xs font-bold text-emerald-600">Terhubung ke Google Sheets</span>
           </div>
-          <div class="flex items-center justify-between text-xs text-slate-600 pt-1">
-            <span>Status: <strong id="gas-status-text" class="text-emerald-600">Terhubung ke Google Sheets</strong></span>
-            <button onclick="syncFromGoogleSheets()" class="text-indigo-600 hover:underline font-semibold flex items-center gap-1">
-              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Tarik Data Sekarang
+          <input type="url" id="gas-url-input" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-sky-200 text-xs sm:text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-sky-400" />
+          <div class="flex items-center justify-end gap-2 pt-1">
+            <button type="button" onclick="saveGasUrl()" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs sm:text-sm font-bold shadow-sm transition-all">
+              Simpan & Sinkronkan
             </button>
           </div>
         </div>
@@ -700,7 +718,7 @@
 
   <!-- ==================== JAVASCRIPT APPLICATION LOGIC ==================== -->
   <script>
-    // 1. KONFIGURASI & DATA AWAL (MOCK DATA INSPIRATIF)
+    // 1. KONFIGURASI BACKEND GOOGLE APPS SCRIPT
     const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbwikNF0dec4qlseC5mctZBHBRbfkB1xL3JwsSFwWyqLZrGe6XLn9bwmtcq6PfhaXyTDUQ/exec';
     const ADMIN_CURATION_PIN = '1029384756';
 
@@ -714,124 +732,7 @@
       { name: 'Artikel/Esai', icon: 'file-text', color: 'cyan', desc: 'Opini kritis & gagasan literasi' }
     ];
 
-    const INITIAL_WORKS = [
-      {
-        id: 'work-101',
-        nama: 'Alya Rahmadani',
-        kelas: 'Kelas XI',
-        judul: 'Jejak Digitalmu Adalah Masa Depanmu',
-        kategori: 'Poster Digital',
-        deskripsi: 'Poster kampanye literasi digital yang mengajak pelajar bijak bermedia sosial, menjaga privasi data pribadi, serta menghindari penyebaran hoaks dan perundungan siber (cyberbullying).',
-        link: 'https://www.canva.com',
-        thumbnail: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=800&q=80',
-        likes: 48,
-        views: 215,
-        status: 'verified',
-        tanggal: '2026-11-20',
-        komentar: [
-          { nama: 'Ibu Ratna Sari, S.Pd.', role: 'Guru Pembina', teks: 'Komposisi warna dan pesan moralnya sangat kuat. Layak dipajang di mading digital sekolah!', waktu: '2 hari lalu' },
-          { nama: 'Dimas Pratama', role: 'Siswa', teks: 'Keren banget desainnya Al! Inspirasional.', waktu: '1 hari lalu' }
-        ]
-      },
-      {
-        id: 'work-102',
-        nama: 'Rafiandra Kusuma',
-        kelas: 'Kelas XII',
-        judul: 'Senja di Perpustakaan Kota',
-        kategori: 'Cerpen & Puisi',
-        deskripsi: 'Sebuah cerpen tentang pertemuan tak terduga dua sahabat lama di sudut perpustakaan tua yang hampir tutup, dan bagaimana buku fisik tetap menyimpan kehangatan di tengah gempuran era serba instan.\n\n"Halaman-halaman menguning itu bukan sekadar kertas, melainkan mesin waktu yang menyimpan suara manusia dari masa lalu..."',
-        link: 'https://docs.google.com',
-        thumbnail: 'https://images.unsplash.com/photo-1519682337058-a94d519337bc?auto=format&fit=crop&w=800&q=80',
-        likes: 62,
-        views: 310,
-        status: 'verified',
-        tanggal: '2026-11-22',
-        komentar: [
-          { nama: 'Nadia Putri', role: 'Siswa', teks: 'Baper bacanya, alurnya lembut dan diksinya puitis sekali.', waktu: '3 hari lalu' }
-        ]
-      },
-      {
-        id: 'work-103',
-        nama: 'Tim Kreatif X-2 (Zahra & Bima)',
-        kelas: 'Kelas X',
-        judul: 'Cara Cek Fakta Berita Hoaks dalam 30 Detik',
-        kategori: 'Video Edukasi',
-        deskripsi: 'Video edukasi singkat berdurasi 3 menit yang memandu siswa mengenali ciri-ciri berita palsu, teknik reverse image search, dan verifikasi sumber kredibel sebelum membagikan informasi ke grup keluarga.',
-        link: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
-        thumbnail: 'https://images.unsplash.com/photo-1536240478700-b869070f9279?auto=format&fit=crop&w=800&q=80',
-        likes: 75,
-        views: 420,
-        status: 'verified',
-        tanggal: '2026-11-24',
-        komentar: [
-          { nama: 'Pak Hendra Wijaya', role: 'Guru Pembina', teks: 'Penyampaian sangat komunikatif dan mudah dipahami teman-teman sebaya.', waktu: '1 hari lalu' }
-        ]
-      },
-      {
-        id: 'work-104',
-        nama: 'Salsabila Azzahra',
-        kelas: 'Kelas XI',
-        judul: 'Statistik Sampah Plastik & Solusi Zero Waste Sekolah',
-        kategori: 'Infografis',
-        deskripsi: 'Infografis berbasis riset kecil di lingkungan kantin sekolah mengenai penggunaan botol sekali pakai dan dampak penghematan karbon jika seluruh siswa membawa tumbler sendiri.',
-        link: 'https://www.canva.com',
-        thumbnail: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=800&q=80',
-        likes: 39,
-        views: 184,
-        status: 'verified',
-        tanggal: '2026-11-25',
-        komentar: []
-      },
-      {
-        id: 'work-105',
-        nama: 'Muhammad Farhan',
-        kelas: 'Kelas XII',
-        judul: 'Kuis Nusantara: Jelajah Budaya & Sejarah Indonesia',
-        kategori: 'Aplikasi/Game Edukasi',
-        deskripsi: 'Aplikasi web kuis interaktif berbasis HTML5 untuk melatih wawasan kebangsaan, peta budaya, dan sejarah kemerdekaan Indonesia dengan sistem skor dan papan peringkat.',
-        link: 'https://github.com',
-        thumbnail: 'https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&w=800&q=80',
-        likes: 88,
-        views: 512,
-        status: 'verified',
-        tanggal: '2026-11-27',
-        komentar: [
-          { nama: 'Reza Mahendra', role: 'Siswa', teks: 'Seru banget gamenya, cocok buat belajar persiapan ujian sejarah!', waktu: '12 jam lalu' }
-        ]
-      },
-      {
-        id: 'work-106',
-        nama: 'Clarissa Evelyn',
-        kelas: 'Kelas XI',
-        judul: 'Etika Penggunaan Kecerdasan Buatan (AI) bagi Pelajar',
-        kategori: 'Artikel/Esai',
-        deskripsi: 'Esai reflektif tentang bagaimana pelajar seharusnya memanfaatkan teknologi AI sebagai asisten brainstorming dan tutor belajar, bukan sebagai alat plagiarisme yang mematikan daya pikir kritis.',
-        link: 'https://medium.com',
-        thumbnail: 'https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&w=800&q=80',
-        likes: 54,
-        views: 267,
-        status: 'verified',
-        tanggal: '2026-11-28',
-        komentar: []
-      },
-      {
-        id: 'work-107',
-        nama: 'Kevin Sanjaya',
-        kelas: 'Kelas X',
-        judul: 'Stop Cyberbullying: Mulai dari Komentar Positif',
-        kategori: 'Poster Digital',
-        deskripsi: 'Karya poster tipografi modern yang mengingatkan pentingnya empati sebelum mengetik komentar di ruang digital.',
-        link: 'https://drive.google.com',
-        thumbnail: '',
-        likes: 12,
-        views: 45,
-        status: 'pending',
-        tanggal: '2026-11-30',
-        komentar: []
-      }
-    ];
-
-    // 2. STATE MANAGEMENT
+    // 2. STATE MANAGEMENT (MURNI DARI DATABASE GOOGLE SHEETS)
     let state = {
       works: [],
       likedIds: JSON.parse(localStorage.getItem('pld_liked_ids') || '[]'),
@@ -841,49 +742,42 @@
       sortBy: 'newest',
       statusFilter: 'verified', // 'verified' untuk publik, 'all' atau 'pending' saat admin aktif
       isAdmin: false,
+      isLoading: true,
       currentDetailId: null,
       gasUrl: localStorage.getItem('pld_gas_url') || DEFAULT_GAS_URL
     };
 
     // 3. INISIALISASI APLIKASI
     document.addEventListener('DOMContentLoaded', () => {
-      loadInitialData();
+      // Bersihkan sisa cache data dummy lama jika ada
+      localStorage.removeItem('pld_works_data');
+      
       renderCategoryPills();
       renderCategoryShowcase();
       updateSyncUI();
-      applyFilters();
       updateStatistics();
       lucide.createIcons();
 
-      if (state.gasUrl) {
-        syncFromGoogleSheets(true);
-      }
+      // Tarik data langsung dari Google Sheets
+      syncFromGoogleSheets(true);
     });
 
-    function loadInitialData() {
-      const saved = localStorage.getItem('pld_works_data');
-      if (saved) {
-        try {
-          state.works = JSON.parse(saved);
-        } catch (e) {
-          state.works = [...INITIAL_WORKS];
-        }
-      } else {
-        state.works = [...INITIAL_WORKS];
-        saveToLocalStorage();
-      }
-    }
-
     function saveToLocalStorage() {
-      localStorage.setItem('pld_works_data', JSON.stringify(state.works));
+      // Hanya memperbarui statistik UI tanpa menyimpan data karya dummy di browser
       updateStatistics();
     }
 
-    // 4. NAVIGASI TAB
+    // 4. NAVIGASI TAB & SCROLL
     function switchTab(tabName) {
-      const sections = ['beranda', 'galeri', 'kategori', 'panduan'];
-      
-      // Update active button state
+      const secBeranda = document.getElementById('section-beranda');
+      const secKategori = document.getElementById('section-kategori');
+      const secPanduan = document.getElementById('section-panduan');
+      const heroBanner = document.getElementById('hero-banner');
+
+      secBeranda.classList.add('hidden');
+      secKategori.classList.add('hidden');
+      secPanduan.classList.add('hidden');
+
       document.querySelectorAll('.nav-btn').forEach(btn => {
         if (btn.dataset.nav === tabName) {
           btn.classList.add('bg-white', 'text-sky-700', 'shadow-sm');
@@ -894,15 +788,6 @@
         }
       });
 
-      const secBeranda = document.getElementById('section-beranda');
-      const heroBanner = document.getElementById('hero-banner');
-      const secKategori = document.getElementById('section-kategori');
-      const secPanduan = document.getElementById('section-panduan');
-
-      secBeranda.classList.add('hidden');
-      secKategori.classList.add('hidden');
-      secPanduan.classList.add('hidden');
-
       if (tabName === 'beranda') {
         secBeranda.classList.remove('hidden');
         heroBanner.classList.remove('hidden');
@@ -911,71 +796,70 @@
         heroBanner.classList.add('hidden');
       } else if (tabName === 'kategori') {
         secKategori.classList.remove('hidden');
+        renderCategoryShowcase();
       } else if (tabName === 'panduan') {
         secPanduan.classList.remove('hidden');
       }
-
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      lucide.createIcons();
     }
 
     function scrollToGallery() {
-      document.getElementById('gallery-anchor').scrollIntoView({ behavior: 'smooth' });
+      const el = document.getElementById('gallery-anchor');
+      if (el) el.scrollIntoView({ behavior: 'smooth' });
     }
 
-    // 5. STATISTIK REAL-TIME
+    // 5. STATISTIK & KATEGORI
     function updateStatistics() {
-      const total = state.works.length;
-      const verified = state.works.filter(w => w.status === 'verified').length;
-      const pending = state.works.filter(w => w.status === 'pending').length;
+      const verifiedWorks = state.works.filter(w => w.status === 'verified');
+      const pendingWorks = state.works.filter(w => w.status === 'pending');
 
-      // Hitung kontributor unik
-      const uniqueAuthors = new Set(state.works.map(w => w.nama.trim().toLowerCase())).size;
+      document.getElementById('stat-total').textContent = state.works.length;
+      document.getElementById('stat-verified').textContent = verifiedWorks.length;
+
+      const uniqueNames = new Set(
+        verifiedWorks.map(w => String(w.nama || '').trim().toLowerCase()).filter(Boolean)
+      );
+      document.getElementById('stat-contributors').textContent = uniqueNames.size;
 
       // Hitung kategori terpopuler
-      const catCounts = {};
-      state.works.forEach(w => {
-        catCounts[w.kategori] = (catCounts[w.kategori] || 0) + 1;
+      const counts = {};
+      verifiedWorks.forEach(w => {
+        if (w.kategori) counts[w.kategori] = (counts[w.kategori] || 0) + 1;
       });
-      let popularCat = 'Poster Digital';
+      let topCat = '-';
       let maxCount = 0;
-      for (const [cat, count] of Object.entries(catCounts)) {
-        if (count > maxCount) {
-          maxCount = count;
-          popularCat = cat;
+      Object.entries(counts).forEach(([cat, cnt]) => {
+        if (cnt > maxCount) {
+          maxCount = cnt;
+          topCat = cat;
+        }
+      });
+      document.getElementById('stat-popular-cat').textContent = topCat;
+
+      // Update badge kurasi
+      const badge = document.getElementById('pending-badge');
+      const inlineCount = document.getElementById('pending-count-inline');
+      if (inlineCount) inlineCount.textContent = pendingWorks.length;
+      if (badge) {
+        if (pendingWorks.length > 0) {
+          badge.textContent = pendingWorks.length;
+          badge.classList.remove('hidden');
+        } else {
+          badge.classList.add('hidden');
         }
       }
-
-      document.getElementById('stat-total').textContent = total;
-      document.getElementById('stat-verified').textContent = verified;
-      document.getElementById('stat-popular-cat').textContent = popularCat;
-      document.getElementById('stat-contributors').textContent = uniqueAuthors;
-
-      // Update badge pending untuk kurasi
-      const pendingBadge = document.getElementById('pending-badge');
-      const pendingInline = document.getElementById('pending-count-inline');
-      if (pending > 0) {
-        pendingBadge.textContent = pending;
-        pendingBadge.classList.remove('hidden');
-      } else {
-        pendingBadge.classList.add('hidden');
-      }
-      if (pendingInline) pendingInline.textContent = pending;
     }
 
-    // 6. FILTER, PENCARIAN & RENDER GALERI
     function renderCategoryPills() {
       const container = document.getElementById('category-pills');
+      if (!container) return;
       container.innerHTML = CATEGORIES.map(cat => {
         const isActive = state.selectedCategory === cat.name;
+        const activeClass = isActive
+          ? 'bg-gradient-to-r from-sky-500 to-indigo-500 text-white shadow-md shadow-sky-500/20'
+          : 'liquid-glass text-slate-600 hover:text-slate-900 hover:bg-white';
         return `
-          <button 
-            onclick="selectCategory('${cat.name}')"
-            class="px-4 py-2 rounded-2xl text-xs sm:text-sm font-semibold whitespace-nowrap flex items-center gap-2 transition-all shrink-0 ${
-              isActive 
-                ? 'bg-slate-900 text-white shadow-md' 
-                : 'liquid-glass text-slate-600 hover:text-slate-900 hover:bg-white'
-            }"
-          >
+          <button onclick="selectCategory('${cat.name}')" class="px-4 py-2 rounded-2xl text-xs sm:text-sm font-semibold whitespace-nowrap flex items-center gap-1.5 transition-all shrink-0 ${activeClass}">
             <i data-lucide="${cat.icon}" class="w-4 h-4"></i>
             <span>${cat.name}</span>
           </button>
@@ -984,38 +868,29 @@
       lucide.createIcons();
     }
 
+    function selectCategory(catName) {
+      state.selectedCategory = catName;
+      renderCategoryPills();
+      applyFilters();
+    }
+
     function renderCategoryShowcase() {
       const grid = document.getElementById('category-cards-grid');
-      const cats = CATEGORIES.filter(c => c.name !== 'Semua');
-      
-      const colorMap = {
-        rose: 'bg-rose-100 text-rose-600',
-        purple: 'bg-purple-100 text-purple-600',
-        amber: 'bg-amber-100 text-amber-600',
-        emerald: 'bg-emerald-100 text-emerald-600',
-        indigo: 'bg-indigo-100 text-indigo-600',
-        cyan: 'bg-cyan-100 text-cyan-600'
-      };
-
-      grid.innerHTML = cats.map(cat => {
-        const count = state.works.filter(w => w.kategori === cat.name && w.status === 'verified').length;
+      if (!grid) return;
+      const list = CATEGORIES.filter(c => c.name !== 'Semua');
+      grid.innerHTML = list.map(cat => {
+        const count = state.works.filter(w => w.status === 'verified' && w.kategori === cat.name).length;
         return `
-          <div onclick="jumpToCategory('${cat.name}')" class="liquid-glass-card rounded-3xl p-6 cursor-pointer flex flex-col justify-between gap-4">
-            <div class="flex items-start justify-between">
-              <div class="w-12 h-12 rounded-2xl ${colorMap[cat.color] || 'bg-sky-100 text-sky-600'} flex items-center justify-center">
-                <i data-lucide="${cat.icon}" class="w-6 h-6"></i>
+          <div onclick="selectCategory('${cat.name}'); switchTab('galeri');" class="liquid-glass-card rounded-3xl p-6 cursor-pointer flex items-start gap-4">
+            <div class="w-12 h-12 rounded-2xl bg-sky-100 text-sky-600 flex items-center justify-center shrink-0">
+              <i data-lucide="${cat.icon}" class="w-6 h-6"></i>
+            </div>
+            <div class="space-y-1 flex-1">
+              <div class="flex items-center justify-between">
+                <h3 class="font-extrabold text-base text-slate-900">${cat.name}</h3>
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700">${count} Karya</span>
               </div>
-              <span class="px-3 py-1 rounded-full bg-white/90 text-xs font-bold text-slate-700 border border-slate-200/60">
-                ${count} Karya
-              </span>
-            </div>
-            <div>
-              <h3 class="font-extrabold text-lg text-slate-900">${cat.name}</h3>
-              <p class="text-xs sm:text-sm text-slate-500 mt-1">${cat.desc}</p>
-            </div>
-            <div class="flex items-center gap-1.5 text-xs font-bold text-sky-600 pt-1">
-              <span>Lihat Koleksi</span>
-              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+              <p class="text-xs sm:text-sm text-slate-500 leading-relaxed">${cat.desc}</p>
             </div>
           </div>
         `;
@@ -1023,19 +898,7 @@
       lucide.createIcons();
     }
 
-    function jumpToCategory(categoryName) {
-      state.selectedCategory = categoryName;
-      switchTab('galeri');
-      renderCategoryPills();
-      applyFilters();
-    }
-
-    function selectCategory(categoryName) {
-      state.selectedCategory = categoryName;
-      renderCategoryPills();
-      applyFilters();
-    }
-
+    // 6. FILTER & RENDER GALERI KARYA
     function handleSearchSync(val) {
       state.searchQuery = val;
       const heroInput = document.getElementById('hero-search-input');
@@ -1063,186 +926,182 @@
     }
 
     function applyFilters() {
-      state.selectedClass = document.getElementById('filter-kelas').value;
-      state.sortBy = document.getElementById('sort-by').value;
+      const kelasEl = document.getElementById('filter-kelas');
+      const sortEl = document.getElementById('sort-by');
+      if (kelasEl) state.selectedClass = kelasEl.value;
+      if (sortEl) state.sortBy = sortEl.value;
 
-      let filtered = state.works.filter(work => {
-        // Filter Status Publik vs Admin
+      let filtered = state.works.filter(w => {
         if (!state.isAdmin) {
-          if (work.status !== 'verified') return false;
-        } else {
-          if (state.statusFilter === 'pending' && work.status !== 'pending') return false;
+          if (w.status !== 'verified') return false;
+        } else if (state.statusFilter === 'pending') {
+          if (w.status !== 'pending') return false;
         }
 
-        // Filter Kategori
-        if (state.selectedCategory !== 'Semua' && work.kategori !== state.selectedCategory) {
+        if (state.selectedCategory !== 'Semua' && w.kategori !== state.selectedCategory) {
           return false;
         }
 
-        // Filter Kelas
-        if (state.selectedClass !== 'Semua' && work.kelas !== state.selectedClass) {
+        if (state.selectedClass !== 'Semua' && !String(w.kelas || '').toLowerCase().includes(state.selectedClass.toLowerCase())) {
           return false;
         }
 
-        // Filter Search Query
         if (state.searchQuery.trim() !== '') {
           const q = state.searchQuery.toLowerCase();
-          const matchTitle = work.judul.toLowerCase().includes(q);
-          const matchAuthor = work.nama.toLowerCase().includes(q);
-          const matchDesc = work.deskripsi.toLowerCase().includes(q);
+          const matchTitle = String(w.judul || '').toLowerCase().includes(q);
+          const matchAuthor = String(w.nama || '').toLowerCase().includes(q);
+          const matchDesc = String(w.deskripsi || '').toLowerCase().includes(q);
           if (!matchTitle && !matchAuthor && !matchDesc) return false;
         }
 
         return true;
       });
 
-      // Sorting
       if (state.sortBy === 'popular') {
-        filtered.sort((a, b) => (b.likes || 0) - (a.likes || 0));
+        filtered.sort((a, b) => (Number(b.likes) || 0) - (Number(a.likes) || 0));
       } else if (state.sortBy === 'views') {
-        filtered.sort((a, b) => (b.views || 0) - (a.views || 0));
-      } else {
-        filtered.sort((a, b) => new Date(b.tanggal) - new Date(a.tanggal));
+        filtered.sort((a, b) => (Number(b.views) || 0) - (Number(a.views) || 0));
       }
 
       renderWorksGrid(filtered);
     }
 
-    function getCategoryGradient(kategori) {
-      const gradients = {
-        'Poster Digital': 'from-rose-400 via-pink-400 to-orange-300',
-        'Cerpen & Puisi': 'from-purple-400 via-indigo-400 to-sky-400',
-        'Video Edukasi': 'from-amber-400 via-orange-400 to-rose-400',
-        'Infografis': 'from-emerald-400 via-teal-400 to-cyan-400',
-        'Aplikasi/Game Edukasi': 'from-indigo-500 via-blue-500 to-cyan-400',
-        'Artikel/Esai': 'from-sky-400 via-cyan-400 to-teal-300'
-      };
-      return gradients[kategori] || 'from-sky-400 to-indigo-400';
+    function getYoutubeId(url) {
+      if (!url) return null;
+      const match = String(url).match(/^.*(youtu\.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*/);
+      return (match && match[2].length === 11) ? match[2] : null;
     }
 
-    function getCategoryIcon(kategori) {
-      const found = CATEGORIES.find(c => c.name === kategori);
-      return found ? found.icon : 'sparkles';
+    function getThumbnailUrl(work) {
+      if (work.thumbnail && String(work.thumbnail).trim().startsWith('http')) {
+        return work.thumbnail.trim();
+      }
+      const ytId = getYoutubeId(work.link);
+      if (ytId) {
+        return `https://img.youtube.com/vi/${ytId}/hqdefault.jpg`;
+      }
+      return null;
     }
 
     function renderWorksGrid(items) {
       const grid = document.getElementById('works-grid');
       const emptyState = document.getElementById('empty-state');
+      const loadingState = document.getElementById('loading-state');
+
+      if (state.isLoading) {
+        grid.innerHTML = '';
+        emptyState.classList.add('hidden');
+        loadingState.classList.remove('hidden');
+        lucide.createIcons();
+        return;
+      }
+
+      loadingState.classList.add('hidden');
 
       if (items.length === 0) {
         grid.innerHTML = '';
         emptyState.classList.remove('hidden');
+        lucide.createIcons();
         return;
       }
 
       emptyState.classList.add('hidden');
-
       grid.innerHTML = items.map(work => {
-        const isLiked = state.likedIds.includes(work.id);
-        const grad = getCategoryGradient(work.kategori);
-        const iconName = getCategoryIcon(work.kategori);
+        const thumb = getThumbnailUrl(work);
+        const isLiked = state.likedIds.includes(String(work.id));
+        const commentCount = Array.isArray(work.komentar) ? work.komentar.length : 0;
         const isPending = work.status === 'pending';
-
-        const thumbnailHTML = work.thumbnail 
-          ? `<img src="${work.thumbnail}" alt="${escapeHtml(work.judul)}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
-             <div class="hidden w-full h-full bg-gradient-to-br ${grad} items-center justify-center text-white/90">
-               <i data-lucide="${iconName}" class="w-12 h-12"></i>
-             </div>`
-          : `<div class="w-full h-full bg-gradient-to-br ${grad} flex flex-col items-center justify-center text-white p-4 text-center">
-               <i data-lucide="${iconName}" class="w-11 h-11 mb-2 opacity-90"></i>
-               <span class="text-xs font-bold uppercase tracking-wider opacity-85">${work.kategori}</span>
-             </div>`;
 
         return `
           <article class="liquid-glass-card rounded-3xl overflow-hidden flex flex-col justify-between group">
             <div>
-              <!-- Thumbnail Container -->
-              <div onclick="openDetailModal('${work.id}')" class="relative h-48 w-full overflow-hidden cursor-pointer bg-slate-100">
-                ${thumbnailHTML}
-                
-                <!-- Top Badges -->
-                <div class="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
+              <div onclick="openDetailModal('${work.id}')" class="relative aspect-video bg-gradient-to-br from-sky-100 via-indigo-100 to-purple-100 overflow-hidden cursor-pointer">
+                ${thumb ? `
+                  <img src="${thumb}" alt="${escapeHtml(work.judul)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                  <div class="hidden w-full h-full items-center justify-center text-indigo-400">
+                    <i data-lucide="sparkles" class="w-12 h-12"></i>
+                  </div>
+                ` : `
+                  <div class="w-full h-full flex flex-col items-center justify-center p-4 text-center text-indigo-500">
+                    <i data-lucide="file-sparkles" class="w-10 h-10 mb-2 opacity-80"></i>
+                    <span class="text-xs font-bold uppercase tracking-wider opacity-75">${escapeHtml(work.kategori)}</span>
+                  </div>
+                `}
+                <div class="absolute top-3 left-3 flex flex-wrap gap-1.5">
                   <span class="px-3 py-1 rounded-full text-[11px] font-bold bg-white/90 backdrop-blur-md text-slate-800 shadow-sm">
-                    ${work.kategori}
+                    ${escapeHtml(work.kategori)}
                   </span>
-                  ${isPending ? `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-500 text-white shadow-sm">Menunggu Kurasi</span>` : ''}
+                  ${isPending ? `
+                    <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-400 text-amber-950 shadow-sm">
+                      Pending
+                    </span>
+                  ` : ''}
                 </div>
               </div>
 
-              <!-- Card Body -->
-              <div class="p-5 space-y-2.5">
+              <div class="p-5 space-y-2">
                 <div class="flex items-center justify-between text-xs text-slate-500">
-                  <span class="font-semibold text-sky-700 bg-sky-50 px-2.5 py-0.5 rounded-lg">${work.kelas}</span>
-                  <span>${work.tanggal}</span>
+                  <span class="font-bold text-sky-700 truncate">${escapeHtml(work.nama)}</span>
+                  <span class="px-2 py-0.5 rounded-md bg-slate-100 font-semibold text-slate-600 shrink-0">${escapeHtml(work.kelas)}</span>
                 </div>
-
-                <h3 onclick="openDetailModal('${work.id}')" class="font-extrabold text-base sm:text-lg text-slate-900 line-clamp-2 group-hover:text-sky-600 transition-colors cursor-pointer leading-snug">
+                <h3 onclick="openDetailModal('${work.id}')" class="font-extrabold text-base sm:text-lg text-slate-900 leading-snug line-clamp-2 cursor-pointer hover:text-sky-600 transition-colors">
                   ${escapeHtml(work.judul)}
                 </h3>
-
-                <p class="text-xs sm:text-sm text-slate-600 line-clamp-2 leading-relaxed">
+                <p class="text-xs sm:text-sm text-slate-500 line-clamp-2 leading-relaxed">
                   ${escapeHtml(work.deskripsi)}
                 </p>
               </div>
             </div>
 
-            <!-- Card Footer -->
             <div class="px-5 pb-5 pt-2 space-y-3">
-              <div class="flex items-center gap-2 pt-2 border-t border-slate-200/60">
-                <div class="w-7 h-7 rounded-full bg-gradient-to-tr from-sky-400 to-indigo-400 text-white text-xs font-bold flex items-center justify-center shrink-0">
-                  ${work.nama.charAt(0).toUpperCase()}
-                </div>
-                <span class="text-xs font-bold text-slate-700 truncate">${escapeHtml(work.nama)}</span>
-              </div>
-
-              <div class="flex items-center justify-between gap-2">
-                <div class="flex items-center gap-3 text-xs font-semibold text-slate-500">
-                  <button onclick="quickLike('${work.id}', event)" class="flex items-center gap-1 hover:text-rose-500 transition-colors ${isLiked ? 'text-rose-500' : ''}">
-                    <i data-lucide="heart" class="w-4 h-4 ${isLiked ? 'fill-rose-500 text-rose-500' : ''}"></i>
-                    <span>${work.likes || 0}</span>
+              ${state.isAdmin ? `
+                <div class="flex items-center gap-2 pt-2 border-t border-slate-200/70">
+                  ${isPending ? `
+                    <button onclick="approveWorkById('${work.id}')" class="flex-1 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold transition-colors">
+                      Setujui Tayang
+                    </button>
+                  ` : `
+                    <span class="flex-1 py-1.5 text-center rounded-xl bg-emerald-50 text-emerald-700 text-xs font-bold">
+                      Sudah Terbit
+                    </span>
+                  `}
+                  <button onclick="deleteWorkById('${work.id}')" class="p-2 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-700 transition-colors" title="Hapus Karya">
+                    <i data-lucide="trash-2" class="w-4 h-4"></i>
                   </button>
-                  <span class="flex items-center gap-1">
-                    <i data-lucide="eye" class="w-4 h-4"></i>
-                    <span>${work.views || 0}</span>
-                  </span>
                 </div>
+              ` : ''}
 
-                <button onclick="openDetailModal('${work.id}')" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-sky-600 text-white text-xs font-bold transition-colors">
-                  Lihat Detail
+              <div class="flex items-center justify-between pt-3 border-t border-slate-200/60">
+                <div class="flex items-center gap-3">
+                  <button onclick="toggleLike('${work.id}')" class="flex items-center gap-1 text-xs font-bold ${isLiked ? 'text-rose-600' : 'text-slate-500 hover:text-rose-600'} transition-colors">
+                    <i data-lucide="heart" class="w-4 h-4 ${isLiked ? 'fill-rose-500 text-rose-500' : ''}"></i>
+                    <span>${Number(work.likes) || 0}</span>
+                  </button>
+                  <button onclick="openDetailModal('${work.id}')" class="flex items-center gap-1 text-xs font-bold text-slate-500 hover:text-indigo-600 transition-colors">
+                    <i data-lucide="message-circle" class="w-4 h-4"></i>
+                    <span>${commentCount}</span>
+                  </button>
+                </div>
+                <button onclick="openDetailModal('${work.id}')" class="text-xs font-bold text-sky-600 hover:text-sky-700 flex items-center gap-1">
+                  <span>Detail</span>
+                  <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
                 </button>
               </div>
             </div>
           </article>
         `;
       }).join('');
-
       lucide.createIcons();
     }
 
-    // 7. MODAL DETAIL KARYA, LIKE & KOMENTAR
+    // 7. MODAL DETAIL, LIKE & KOMENTAR
     function openDetailModal(id) {
-      const work = state.works.find(w => w.id === id);
+      const work = state.works.find(w => String(w.id) === String(id));
       if (!work) return;
+      state.currentDetailId = String(id);
+      work.views = (Number(work.views) || 0) + 1;
 
-      state.currentDetailId = id;
-
-      // Increment view count
-      work.views = (work.views || 0) + 1;
-      saveToLocalStorage();
-      applyFilters();
-      syncActionToGAS('view', { id: work.id, views: work.views });
-
-      // Populate UI
       document.getElementById('detail-category-badge').textContent = work.kategori;
-      document.getElementById('detail-title').textContent = work.judul;
-      document.getElementById('detail-author').textContent = work.nama;
-      document.getElementById('detail-class').textContent = work.kelas;
-      document.getElementById('detail-date').textContent = work.tanggal;
-      document.getElementById('detail-views').textContent = work.views;
-      document.getElementById('detail-description').textContent = work.deskripsi;
-      document.getElementById('detail-external-link').href = work.link || '#';
-
-      // Status badge
       const statusBadge = document.getElementById('detail-status-badge');
       if (work.status === 'pending') {
         statusBadge.classList.remove('hidden');
@@ -1250,277 +1109,376 @@
         statusBadge.classList.add('hidden');
       }
 
-      // Admin controls inside modal
+      document.getElementById('detail-title').textContent = work.judul;
+      document.getElementById('detail-author').textContent = work.nama;
+      document.getElementById('detail-class').textContent = work.kelas;
+      document.getElementById('detail-date').textContent = work.tanggal || '-';
+      document.getElementById('detail-views').textContent = work.views;
+      document.getElementById('detail-description').textContent = work.deskripsi;
+      
+      const extBtn = document.getElementById('detail-external-link');
+      const extText = document.getElementById('detail-external-text');
+      if (work.link && String(work.link).trim().startsWith('http')) {
+        extBtn.href = work.link;
+        extBtn.classList.remove('hidden');
+        extBtn.classList.add('flex');
+        extText.textContent = String(work.link).toLowerCase().includes('.pdf') || String(work.link).includes('drive.google.com') ? 'Buka File / PDF' : 'Buka Karya';
+      } else {
+        extBtn.classList.add('hidden');
+        extBtn.classList.remove('flex');
+      }
+
+      updateDetailLikeUI(work);
+      renderDetailPreview(work);
+      renderDetailComments(work);
+
       const adminControls = document.getElementById('detail-admin-controls');
-      const btnApprove = document.getElementById('btn-approve-detail');
+      const approveBtn = document.getElementById('btn-approve-detail');
       if (state.isAdmin) {
         adminControls.classList.remove('hidden');
-        btnApprove.style.display = work.status === 'pending' ? 'flex' : 'none';
+        approveBtn.style.display = work.status === 'pending' ? 'flex' : 'none';
       } else {
         adminControls.classList.add('hidden');
       }
 
-      // Preview Media Builder (YouTube Embed, Image, or Rich Card)
-      const previewContainer = document.getElementById('detail-preview-container');
-      const ytId = extractYouTubeID(work.link);
+      openModal('modal-detail');
+      applyFilters();
+    }
+
+    function renderDetailPreview(work) {
+      const container = document.getElementById('detail-preview-container');
+      const ytId = getYoutubeId(work.link);
+      const thumb = getThumbnailUrl(work);
+      const driveId = getDriveFileId(work.link);
+      const isPdfOrTextDoc = (work.kategori === 'Artikel/Esai' || work.kategori === 'Cerpen & Puisi' || String(work.link || '').toLowerCase().endsWith('.pdf'));
+
       if (ytId) {
-        previewContainer.innerHTML = `
+        container.innerHTML = `
           <div class="aspect-video w-full">
             <iframe class="w-full h-full" src="https://www.youtube.com/embed/${ytId}" title="${escapeHtml(work.judul)}" frameborder="0" allowfullscreen></iframe>
           </div>
         `;
-      } else if (work.thumbnail) {
-        previewContainer.innerHTML = `
-          <img src="${work.thumbnail}" alt="${escapeHtml(work.judul)}" class="w-full max-h-[380px] object-cover" />
+      } else if (driveId && isPdfOrTextDoc) {
+        container.innerHTML = `
+          <div class="w-full h-[460px]">
+            <iframe class="w-full h-full border-0" src="https://drive.google.com/file/d/${driveId}/preview" title="${escapeHtml(work.judul)}" allowfullscreen></iframe>
+          </div>
+        `;
+      } else if (thumb) {
+        container.innerHTML = `
+          <img src="${thumb}" alt="${escapeHtml(work.judul)}" class="w-full max-h-[500px] object-contain mx-auto bg-slate-900/5" />
+        `;
+      } else if (work.kategori === 'Cerpen & Puisi' || work.kategori === 'Artikel/Esai') {
+        container.innerHTML = `
+          <div class="p-6 sm:p-8 bg-gradient-to-br from-amber-50/70 via-white to-sky-50/70 text-left space-y-3">
+            <div class="flex items-center gap-2 text-indigo-600 text-xs font-bold uppercase tracking-wider">
+              <i data-lucide="book-open-text" class="w-4 h-4"></i>
+              <span>Naskah ${escapeHtml(work.kategori)}</span>
+            </div>
+            <div class="text-sm sm:text-base text-slate-800 leading-relaxed whitespace-pre-line font-serif max-h-96 overflow-y-auto pr-2">
+              ${escapeHtml(work.deskripsi)}
+            </div>
+          </div>
         `;
       } else {
-        const grad = getCategoryGradient(work.kategori);
-        const iconName = getCategoryIcon(work.kategori);
-        previewContainer.innerHTML = `
-          <div class="h-48 sm:h-56 w-full bg-gradient-to-br ${grad} flex flex-col items-center justify-center text-white p-6 text-center">
-            <i data-lucide="${iconName}" class="w-14 h-14 mb-2"></i>
-            <p class="font-bold text-lg">${work.kategori}</p>
-            <p class="text-xs opacity-90 mt-1">Klik tombol "Buka Karya" untuk melihat file asli secara penuh</p>
+        container.innerHTML = `
+          <div class="p-8 text-center space-y-2 bg-gradient-to-br from-sky-50 to-indigo-50">
+            <i data-lucide="external-link" class="w-10 h-10 text-indigo-500 mx-auto"></i>
+            <p class="text-sm font-semibold text-slate-700">Klik tombol "Buka Karya" di bawah untuk melihat hasil karya lengkap.</p>
           </div>
         `;
       }
-
-      updateDetailLikeUI(work);
-      renderCommentsList(work.komentar || []);
-
-      const modal = document.getElementById('modal-detail');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
       lucide.createIcons();
     }
 
-    function extractYouTubeID(url) {
+    function getDriveFileId(url) {
       if (!url) return null;
-      const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/;
-      const match = url.match(regExp);
-      return (match && match[2].length === 11) ? match[2] : null;
+      const match = String(url).match(/\/d\/([a-zA-Z0-9_-]+)|[?&]id=([a-zA-Z0-9_-]+)/);
+      return match ? (match[1] || match[2]) : null;
     }
 
     function updateDetailLikeUI(work) {
-      const isLiked = state.likedIds.includes(work.id);
-      document.getElementById('detail-likes-count').textContent = work.likes || 0;
-      const btn = document.getElementById('btn-like-detail');
-      if (isLiked) {
-        btn.classList.add('bg-rose-500', 'text-white', 'border-rose-500');
-        btn.classList.remove('bg-rose-50', 'text-rose-600', 'border-rose-200');
-      } else {
-        btn.classList.remove('bg-rose-500', 'text-white', 'border-rose-500');
-        btn.classList.add('bg-rose-50', 'text-rose-600', 'border-rose-200');
+      const isLiked = state.likedIds.includes(String(work.id));
+      document.getElementById('detail-likes-count').textContent = Number(work.likes) || 0;
+      const icon = document.getElementById('icon-like-detail');
+      if (icon) {
+        if (isLiked) {
+          icon.classList.add('fill-rose-500', 'text-rose-500');
+        } else {
+          icon.classList.remove('fill-rose-500', 'text-rose-500');
+        }
       }
-    }
-
-    function quickLike(id, event) {
-      if (event) event.stopPropagation();
-      toggleLikeWork(id);
     }
 
     function toggleLikeCurrentWork() {
       if (state.currentDetailId) {
-        toggleLikeWork(state.currentDetailId);
+        toggleLike(state.currentDetailId);
       }
     }
 
-    function toggleLikeWork(id) {
-      const work = state.works.find(w => w.id === id);
+    async function toggleLike(id) {
+      const work = state.works.find(w => String(w.id) === String(id));
       if (!work) return;
 
-      const idx = state.likedIds.indexOf(id);
+      const strId = String(id);
+      const idx = state.likedIds.indexOf(strId);
       if (idx === -1) {
-        state.likedIds.push(id);
-        work.likes = (work.likes || 0) + 1;
-        showToast('Terima kasih atas apresiasimu! ❤️', 'success');
+        state.likedIds.push(strId);
+        work.likes = (Number(work.likes) || 0) + 1;
+        postToGas({ action: 'likeKarya', id: strId });
       } else {
         state.likedIds.splice(idx, 1);
-        work.likes = Math.max(0, (work.likes || 1) - 1);
+        work.likes = Math.max(0, (Number(work.likes) || 1) - 1);
       }
 
       localStorage.setItem('pld_liked_ids', JSON.stringify(state.likedIds));
-      saveToLocalStorage();
+      if (state.currentDetailId === strId) updateDetailLikeUI(work);
       applyFilters();
-
-      if (state.currentDetailId === id) {
-        updateDetailLikeUI(work);
-      }
-
-      syncActionToGAS('like', { id: work.id, likes: work.likes });
     }
 
-    function renderCommentsList(comments) {
+    function renderDetailComments(work) {
       const list = document.getElementById('detail-comments-list');
-      document.getElementById('detail-comments-count').textContent = comments.length;
+      const countEl = document.getElementById('detail-comments-count');
+      const comments = Array.isArray(work.komentar) ? work.komentar : [];
+      countEl.textContent = comments.length;
 
       if (comments.length === 0) {
-        list.innerHTML = `<p class="text-xs sm:text-sm text-slate-400 italic text-center py-4">Belum ada komentar. Jadilah yang pertama memberikan apresiasi!</p>`;
+        list.innerHTML = `<p class="text-xs sm:text-sm text-slate-400 italic text-center py-4">Belum ada komentar apresiasi. Jadilah yang pertama memberi dukungan!</p>`;
         return;
       }
 
       list.innerHTML = comments.map(c => `
-        <div class="bg-white/90 rounded-2xl p-3.5 border border-slate-200/70 space-y-1">
-          <div class="flex items-center justify-between gap-2">
+        <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200/70 space-y-1">
+          <div class="flex items-center justify-between">
             <div class="flex items-center gap-2">
-              <span class="font-bold text-xs sm:text-sm text-slate-900">${escapeHtml(c.nama)}</span>
-              <span class="px-2 py-0.5 rounded-md text-[10px] font-bold ${c.role === 'Guru Pembina' ? 'bg-purple-100 text-purple-700' : 'bg-sky-100 text-sky-700'}">
-                ${escapeHtml(c.role)}
-              </span>
+              <span class="font-bold text-xs sm:text-sm text-slate-800">${escapeHtml(c.nama)}</span>
+              <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-indigo-100 text-indigo-700">${escapeHtml(c.role || 'Siswa')}</span>
             </div>
-            <span class="text-[11px] text-slate-400">${c.waktu || 'Baru saja'}</span>
+            <span class="text-[11px] text-slate-400">${escapeHtml(c.waktu || '')}</span>
           </div>
-          <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">${escapeHtml(c.teks)}</p>
+          <p class="text-xs sm:text-sm text-slate-600">${escapeHtml(c.teks)}</p>
         </div>
       `).join('');
     }
 
-    function submitComment(event) {
-      event.preventDefault();
+    async function submitComment(e) {
+      e.preventDefault();
       if (!state.currentDetailId) return;
-
-      const work = state.works.find(w => w.id === state.currentDetailId);
+      const work = state.works.find(w => String(w.id) === String(state.currentDetailId));
       if (!work) return;
 
       const nama = document.getElementById('comment-name').value.trim();
       const role = document.getElementById('comment-role').value;
       const teks = document.getElementById('comment-text').value.trim();
-
       if (!nama || !teks) return;
 
-      if (!work.komentar) work.komentar = [];
-      work.komentar.unshift({
+      const newComment = {
         nama,
         role,
         teks,
-        waktu: 'Baru saja'
-      });
-
-      document.getElementById('comment-text').value = '';
-      saveToLocalStorage();
-      renderCommentsList(work.komentar);
-      showToast('Komentar apresiasi berhasil ditambahkan!', 'success');
-
-      syncActionToGAS('comment', { id: work.id, komentar: work.komentar });
-    }
-
-    // 8. UNGGAH KARYA SISWA (POST KE GOOGLE APPS SCRIPT + LOCALSTORAGE)
-    function openUploadModal() {
-      const modal = document.getElementById('modal-upload');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
-
-    async function handleUploadSubmit(event) {
-      event.preventDefault();
-
-      const btn = document.getElementById('btn-submit-upload');
-      const originalHTML = btn.innerHTML;
-      btn.disabled = true;
-      btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i> <span>Mengirim...</span>`;
-      lucide.createIcons();
-
-      const newWork = {
-        id: 'work-' + Date.now(),
-        nama: document.getElementById('up-nama').value.trim(),
-        kelas: document.getElementById('up-kelas').value,
-        judul: document.getElementById('up-judul').value.trim(),
-        kategori: document.getElementById('up-kategori').value,
-        deskripsi: document.getElementById('up-deskripsi').value.trim(),
-        link: document.getElementById('up-link').value.trim(),
-        thumbnail: document.getElementById('up-thumbnail').value.trim(),
-        likes: 0,
-        views: 0,
-        status: state.isAdmin ? 'verified' : 'pending', // Langsung terbit jika diunggah oleh Admin
-        tanggal: new Date().toISOString().split('T')[0],
-        komentar: []
+        waktu: new Date().toLocaleDateString('id-ID')
       };
 
-      // Simpan ke state & LocalStorage
-      state.works.unshift(newWork);
-      saveToLocalStorage();
-      renderCategoryShowcase();
+      if (!Array.isArray(work.komentar)) work.komentar = [];
+      work.komentar.push(newComment);
+
+      document.getElementById('comment-text').value = '';
+      renderDetailComments(work);
       applyFilters();
+      showToast('Komentar apresiasi berhasil ditambahkan!', 'success');
 
-      // Kirim ke Google Apps Script jika URL tersedia
-      if (state.gasUrl) {
-        try {
-          await fetch(state.gasUrl, {
-            method: 'POST',
-            mode: 'no-cors',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ action: 'create', data: newWork })
-          });
-          showToast('Karya terkirim ke Google Sheets & menunggu kurasi guru!', 'success');
-        } catch (err) {
-          showToast('Tersimpan lokal (Gagal sinkron ke Google Sheets).', 'warning');
-        }
-      } else {
-        showToast(
-          state.isAdmin 
-            ? 'Karya berhasil diterbitkan ke galeri!' 
-            : 'Karya berhasil dikirim! Menunggu persetujuan kurasi guru.',
-          'success'
-        );
-      }
-
-      document.getElementById('upload-form').reset();
-      btn.disabled = false;
-      btn.innerHTML = originalHTML;
-      closeModal('modal-upload');
+      postToGas({
+        action: 'addKomentar',
+        id_karya: String(work.id),
+        nama_pengirim: nama,
+        peran: role,
+        isi_komentar: teks
+      });
     }
 
-    // 9. ADMIN / MODE KURASI GURU & BACKEND SETTINGS
+    // 8. UNGGAH KARYA SISWA
+    let selectedFileBase64 = null;
+
+    function openUploadModal() {
+      selectedFileBase64 = null;
+      document.getElementById('upload-form').reset();
+      handleCategoryUploadChange();
+      openModal('modal-upload');
+    }
+
+    function handleCategoryUploadChange() {
+      const kat = document.getElementById('up-kategori').value;
+      const fileSection = document.getElementById('up-file-section');
+      const linkSection = document.getElementById('up-link-section');
+      const fileInput = document.getElementById('up-file');
+      const linkInput = document.getElementById('up-link');
+      const fileLabel = document.getElementById('up-file-label');
+      const fileHint = document.getElementById('up-file-hint');
+      const descLabel = document.getElementById('up-deskripsi-label');
+      const descInput = document.getElementById('up-deskripsi');
+
+      selectedFileBase64 = null;
+      fileInput.value = '';
+
+      if (kat === 'Poster Digital' || kat === 'Infografis') {
+        fileSection.classList.remove('hidden');
+        linkSection.classList.add('hidden');
+        fileInput.accept = kat === 'Poster Digital' ? 'image/*' : 'image/*,.pdf';
+        fileInput.required = true;
+        linkInput.required = false;
+        fileLabel.textContent = kat === 'Poster Digital'
+          ? 'Upload File Gambar Poster (JPG / PNG / WebP) *'
+          : 'Upload File Infografis (Gambar JPG/PNG atau PDF) *';
+        fileHint.textContent = 'Maksimal 5 MB. Tidak perlu memasukkan link, gambar akan langsung ditampilkan.';
+        descLabel.textContent = 'Deskripsi & Pesan Poster / Infografis *';
+        descInput.rows = 3;
+        descInput.placeholder = 'Jelaskan tema dan pesan utama dari karya visualmu...';
+      } else if (kat === 'Cerpen & Puisi' || kat === 'Artikel/Esai') {
+        fileSection.classList.remove('hidden');
+        linkSection.classList.add('hidden');
+        fileInput.accept = '.pdf,image/*';
+        fileInput.required = false;
+        linkInput.required = false;
+        fileLabel.textContent = kat === 'Artikel/Esai'
+          ? 'Upload File PDF Artikel/Esai (Opsional jika ditulis langsung di kolom teks)'
+          : 'Upload File PDF Cerpen/Puisi (Opsional jika teks ditulis langsung di bawah)';
+        fileHint.textContent = 'Format PDF (maksimal 5 MB) atau tulis naskah lengkapmu langsung pada kolom teks di atas.';
+        descLabel.textContent = kat === 'Cerpen & Puisi'
+          ? 'Teks Lengkap Cerpen / Puisi (atau Sinopsis jika melampirkan PDF) *'
+          : 'Ringkasan / Teks Lengkap Artikel & Esai (atau lampirkan PDF di bawah) *';
+        descInput.rows = 6;
+        descInput.placeholder = kat === 'Cerpen & Puisi'
+          ? 'Tulis judul dan bait puisi atau cerita pendekmu secara lengkap di sini...'
+          : 'Tulis ringkasan atau isi artikel/esai di sini, lalu unggah file PDF jika ada...';
+      } else {
+        // Video Edukasi & Aplikasi/Game Edukasi
+        fileSection.classList.add('hidden');
+        linkSection.classList.remove('hidden');
+        fileInput.required = false;
+        linkInput.required = true;
+        descLabel.textContent = 'Deskripsi Singkat Karya *';
+        descInput.rows = 3;
+        descInput.placeholder = 'Ceritakan konsep, cara penggunaan, atau sinopsis karyamu...';
+      }
+    }
+
+    function handleFileSelect(event) {
+      const file = event.target.files[0];
+      if (!file) {
+        selectedFileBase64 = null;
+        return;
+      }
+      if (file.size > 5 * 1024 * 1024) {
+        showToast('Ukuran file terlalu besar! Maksimal 5 MB.', 'error');
+        event.target.value = '';
+        selectedFileBase64 = null;
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const result = e.target.result;
+        const base64Data = result.split(',')[1];
+        selectedFileBase64 = {
+          name: file.name,
+          mimeType: file.type || 'application/octet-stream',
+          base64: base64Data
+        };
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function handleUploadSubmit(e) {
+      e.preventDefault();
+      const kat = document.getElementById('up-kategori').value;
+      const isDirectUploadCategory = ['Poster Digital', 'Infografis', 'Cerpen & Puisi', 'Artikel/Esai'].includes(kat);
+
+      if ((kat === 'Poster Digital' || kat === 'Infografis') && !selectedFileBase64) {
+        showToast('Silakan pilih file gambar/PDF karya terlebih dahulu!', 'error');
+        return;
+      }
+
+      const btn = document.getElementById('btn-submit-upload');
+      const originalBtnHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Mengunggah...</span>`;
+      lucide.createIcons();
+
+      const payload = {
+        action: 'addKarya',
+        nama_siswa: document.getElementById('up-nama').value.trim(),
+        kelas: document.getElementById('up-kelas').value,
+        judul: document.getElementById('up-judul').value.trim(),
+        kategori: kat,
+        deskripsi: document.getElementById('up-deskripsi').value.trim(),
+        link_karya: isDirectUploadCategory ? '' : document.getElementById('up-link').value.trim(),
+        thumbnail: isDirectUploadCategory ? '' : document.getElementById('up-thumbnail').value.trim(),
+        file_data: selectedFileBase64
+      };
+
+      const res = await postToGas(payload);
+      btn.disabled = false;
+      btn.innerHTML = originalBtnHtml;
+      lucide.createIcons();
+
+      if (res && res.status === 'success') {
+        selectedFileBase64 = null;
+        document.getElementById('upload-form').reset();
+        closeModal('modal-upload');
+        showToast('Karya berhasil dikirim dan menunggu kurasi guru!', 'success');
+        await syncFromGoogleSheets(true);
+      } else {
+        showToast((res && res.message) ? res.message : 'Gagal mengirim karya ke Google Sheets.', 'error');
+      }
+    }
+
+    // 9. KURASI ADMIN / GURU & PENGATURAN BACKEND
     function openAdminGate() {
       if (state.isAdmin) {
-        // Jika sudah login, scroll ke banner admin
-        switchTab('beranda');
-        document.getElementById('admin-panel-banner').scrollIntoView({ behavior: 'smooth' });
+        const banner = document.getElementById('admin-panel-banner');
+        banner.scrollIntoView({ behavior: 'smooth' });
         return;
       }
       openSettingsModal('pin');
     }
 
     function openSettingsModal(tab = 'pin') {
-      document.getElementById('gas-url-input').value = state.gasUrl;
+      const gasInput = document.getElementById('gas-url-input');
+      if (gasInput) gasInput.value = state.gasUrl || '';
       switchSettingsTab(tab);
-      const modal = document.getElementById('modal-settings');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-      lucide.createIcons();
+      openModal('modal-settings');
     }
 
     function switchSettingsTab(tab) {
-      const tabPin = document.getElementById('stab-pin');
-      const tabBackend = document.getElementById('stab-backend');
       const bodyPin = document.getElementById('settings-body-pin');
       const bodyBackend = document.getElementById('settings-body-backend');
+      const tabPin = document.getElementById('stab-pin');
+      const tabBackend = document.getElementById('stab-backend');
 
       if (tab === 'pin') {
-        tabPin.className = 'px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-purple-100 text-purple-700';
-        tabBackend.className = 'px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100';
         bodyPin.classList.remove('hidden');
         bodyBackend.classList.add('hidden');
+        tabPin.className = 'px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-purple-100 text-purple-700';
+        tabBackend.className = 'px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100';
       } else {
+        bodyPin.classList.add('hidden');
+        bodyBackend.classList.remove('hidden');
         tabBackend.className = 'px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-sky-100 text-sky-700';
         tabPin.className = 'px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100';
-        bodyBackend.classList.remove('hidden');
-        bodyPin.classList.add('hidden');
       }
     }
 
-    function verifyAdminPin(event) {
-      event.preventDefault();
-      const pin = document.getElementById('admin-pin-input').value.trim();
-      if (pin === ADMIN_CURATION_PIN) {
+    function verifyAdminPin(e) {
+      e.preventDefault();
+      const inputPin = document.getElementById('admin-pin-input').value.trim();
+      if (inputPin === ADMIN_CURATION_PIN) {
         state.isAdmin = true;
         state.statusFilter = 'all';
         document.getElementById('admin-pin-input').value = '';
         document.getElementById('admin-panel-banner').classList.remove('hidden');
-        document.getElementById('admin-btn-text').textContent = 'Mode Guru';
+        document.getElementById('admin-btn-text').textContent = 'Admin Aktif';
         closeModal('modal-settings');
         applyFilters();
-        showToast('Berhasil masuk ke Mode Kurasi Guru!', 'success');
+        showToast('Mode Kurasi Guru diaktifkan!', 'success');
       } else {
         showToast('Kode PIN Kurasi salah!', 'error');
       }
@@ -1535,41 +1493,54 @@
       showToast('Keluar dari Mode Kurasi Guru.', 'info');
     }
 
-    function approveCurrentWork() {
-      if (!state.isAdmin || !state.currentDetailId) return;
-      const work = state.works.find(w => w.id === state.currentDetailId);
-      if (!work) return;
+    async function approveCurrentWork() {
+      if (state.currentDetailId) {
+        await approveWorkById(state.currentDetailId);
+        closeModal('modal-detail');
+      }
+    }
 
+    async function approveWorkById(id) {
+      const work = state.works.find(w => String(w.id) === String(id));
+      if (!work) return;
       work.status = 'verified';
-      saveToLocalStorage();
-      renderCategoryShowcase();
+      updateStatistics();
       applyFilters();
-      closeModal('modal-detail');
-      showToast(`Karya "${work.judul}" telah disetujui & tayang publik!`, 'success');
+      showToast('Karya disetujui dan dipublikasikan!', 'success');
 
-      syncActionToGAS('approve', { id: work.id });
+      await postToGas({
+        action: 'updateStatus',
+        pin: ADMIN_CURATION_PIN,
+        id: String(id),
+        status_baru: 'Approved'
+      });
     }
 
-    function deleteCurrentWork() {
-      if (!state.isAdmin || !state.currentDetailId) return;
-      const work = state.works.find(w => w.id === state.currentDetailId);
-      if (!work) return;
-
-      state.works = state.works.filter(w => w.id !== state.currentDetailId);
-      saveToLocalStorage();
-      renderCategoryShowcase();
-      applyFilters();
-      closeModal('modal-detail');
-      showToast('Karya berhasil dihapus dari portal.', 'info');
-
-      syncActionToGAS('delete', { id: work.id });
+    async function deleteCurrentWork() {
+      if (state.currentDetailId) {
+        await deleteWorkById(state.currentDetailId);
+        closeModal('modal-detail');
+      }
     }
 
-    // 10. SINKRONISASI GOOGLE APPS SCRIPT
+    async function deleteWorkById(id) {
+      state.works = state.works.filter(w => String(w.id) !== String(id));
+      updateStatistics();
+      applyFilters();
+      showToast('Karya dihapus dari daftar.', 'info');
+
+      await postToGas({
+        action: 'deleteKarya',
+        pin: ADMIN_CURATION_PIN,
+        id: String(id)
+      });
+    }
+
     function saveGasUrl() {
-      const url = document.getElementById('gas-url-input').value.trim();
-      state.gasUrl = url || DEFAULT_GAS_URL;
-      localStorage.setItem('pld_gas_url', state.gasUrl);
+      const gasInput = document.getElementById('gas-url-input');
+      const url = gasInput ? gasInput.value.trim() : '';
+      state.gasUrl = url;
+      localStorage.setItem('pld_gas_url', url);
       updateSyncUI();
       syncFromGoogleSheets();
     }
@@ -1578,100 +1549,151 @@
       const dot = document.getElementById('sync-dot');
       const label = document.getElementById('sync-label');
       const statusText = document.getElementById('gas-status-text');
-
-      if (state.gasUrl) {
-        dot.className = 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse';
-        label.textContent = 'Sheets Terhubung';
+      if (state.gasUrl && state.gasUrl.startsWith('http')) {
+        if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+        if (label) label.textContent = 'Sheets Terhubung';
         if (statusText) {
           statusText.textContent = 'Terhubung ke Google Sheets';
-          statusText.className = 'text-emerald-600';
+          statusText.className = 'text-xs font-bold text-emerald-600';
         }
       } else {
-        dot.className = 'w-2 h-2 rounded-full bg-amber-400';
-        label.textContent = 'Mode Lokal';
+        if (dot) dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+        if (label) label.textContent = 'Belum Terhubung';
         if (statusText) {
-          statusText.textContent = 'Belum terhubung (Menggunakan LocalStorage)';
-          statusText.className = 'text-amber-600';
+          statusText.textContent = 'URL Belum Diatur';
+          statusText.className = 'text-xs font-bold text-amber-600';
         }
       }
     }
 
+    async function postToGas(payload) {
+      if (!state.gasUrl) return null;
+      try {
+        const res = await fetch(state.gasUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        return await res.json();
+      } catch (err) {
+        console.error('GAS POST Error:', err);
+        return null;
+      }
+    }
+
+    // 10. SINKRONISASI DATA DARI GOOGLE SHEETS
     async function syncFromGoogleSheets(silent = false) {
-      if (!state.gasUrl) return;
+      if (!state.gasUrl) {
+        state.isLoading = false;
+        applyFilters();
+        return;
+      }
+
+      state.isLoading = true;
+      applyFilters();
+
       try {
         if (!silent) showToast('Menarik data dari Google Sheets...', 'info');
         const response = await fetch(state.gasUrl);
         const result = await response.json();
-        if (result.status === 'success' && Array.isArray(result.data) && result.data.length > 0) {
+        
+        if (result.status === 'success' && Array.isArray(result.data)) {
           state.works = result.data;
-          saveToLocalStorage();
-          renderCategoryShowcase();
-          applyFilters();
-          if (!silent) showToast('Data berhasil disinkronkan dengan Google Sheets!', 'success');
+        } else if (result.status === 'success' && Array.isArray(result.karya)) {
+          const komentarList = Array.isArray(result.komentar) ? result.komentar : [];
+          state.works = result.karya.map(item => {
+            const rawStatus = String(item.status || '').toLowerCase();
+            const normalizedStatus = (rawStatus === 'approved' || rawStatus === 'verified') ? 'verified' : 'pending';
+            return {
+              id: String(item.id),
+              nama: item.nama || item.nama_siswa || '',
+              kelas: item.kelas || '',
+              judul: item.judul || '',
+              kategori: item.kategori || 'Lainnya',
+              deskripsi: item.deskripsi || '',
+              link: item.link || item.link_karya || '',
+              thumbnail: item.thumbnail || '',
+              likes: Number(item.likes) || 0,
+              views: Number(item.views) || 0,
+              status: normalizedStatus,
+              tanggal: item.tanggal || '',
+              komentar: komentarList
+                .filter(k => String(k.id_karya) === String(item.id))
+                .map(k => ({
+                  nama: k.nama || k.nama_pengirim || 'Anonim',
+                  role: k.role || k.peran || 'Siswa',
+                  teks: k.teks || k.isi_komentar || '',
+                  waktu: k.waktu || ''
+                }))
+            };
+          });
+        } else {
+          state.works = [];
         }
+
+        state.isLoading = false;
+        updateStatistics();
+        renderCategoryShowcase();
+        applyFilters();
+        if (!silent) showToast('Data berhasil disinkronkan dengan Google Sheets!', 'success');
       } catch (err) {
+        state.isLoading = false;
+        state.works = [];
+        updateStatistics();
+        renderCategoryShowcase();
+        applyFilters();
         if (!silent) showToast('Gagal terhubung ke URL Apps Script. Periksa izin deployment.', 'error');
       }
     }
 
-    async function syncActionToGAS(action, payload) {
-      if (!state.gasUrl) return;
-      try {
-        await fetch(state.gasUrl, {
-          method: 'POST',
-          mode: 'no-cors',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ action, ...payload })
-        });
-      } catch (e) {
-        // Abaikan error jaringan agar UI tetap responsif
+    // 11. HELPER MODAL, TOAST & SANITASI HTML
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (el) {
+        el.classList.remove('hidden');
+        el.classList.add('flex');
+        lucide.createIcons();
       }
     }
 
-    // 11. HELPER UTILITIES
-    function closeModal(modalId) {
-      const modal = document.getElementById(modalId);
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-      if (modalId === 'modal-detail') {
-        state.currentDetailId = null;
-        document.getElementById('detail-preview-container').innerHTML = ''; // Stop video playback
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) {
+        el.classList.add('hidden');
+        el.classList.remove('flex');
       }
+      if (id === 'modal-detail') {
+        state.currentDetailId = null;
+        const preview = document.getElementById('detail-preview-container');
+        if (preview) preview.innerHTML = '';
+      }
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const colors = {
+        success: 'bg-emerald-600 text-white',
+        error: 'bg-rose-600 text-white',
+        info: 'bg-slate-900 text-white'
+      };
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto px-4 py-3 rounded-2xl shadow-lg text-xs sm:text-sm font-semibold transition-all duration-300 ${colors[type] || colors.info}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
     }
 
     function escapeHtml(str) {
-      if (!str) return '';
-      return String(str)
+      return String(str || '')
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#039;');
-    }
-
-    function showToast(message, type = 'info') {
-      const container = document.getElementById('toast-container');
-      const toast = document.createElement('div');
-      
-      const colors = {
-        success: 'bg-emerald-600 text-white',
-        error: 'bg-rose-600 text-white',
-        warning: 'bg-amber-500 text-white',
-        info: 'bg-slate-900 text-white'
-      };
-
-      toast.className = `${colors[type] || colors.info} px-4 py-3 rounded-2xl shadow-lg text-xs sm:text-sm font-semibold flex items-center justify-between gap-3 pointer-events-auto transform transition-all duration-300 translate-y-2 opacity-0`;
-      toast.innerHTML = `<span>${message}</span>`;
-
-      container.appendChild(toast);
-      requestAnimationFrame(() => {
-        toast.classList.remove('translate-y-2', 'opacity-0');
-      });
-
-      setTimeout(() => {
-        toast.classList.add('opacity-0', 'translate-y-2');
-        setTimeout(() => toast.remove(), 300);
-      }, 3200);
     }
   </script>
 </body>
